@@ -4482,6 +4482,121 @@
         "costObservedUsd": 0.054001
       },
       "status": "active"
+    },
+    {
+        "name": "NanoParse",
+        "provider": "NanoParse",
+        "providerId": "nanoparse",
+        "description": "NanoParse web-to-Markdown \u2014 fetch any URL and get clean, LLM-ready Markdown with Litmus trust signals (source authority, freshness, structural trust). Full JavaScript/SPA rendering. Pay-per-call over x402 at $0.01/parse, no accounts, no API keys.",
+        "tags": [
+            "web-scraping",
+            "markdown",
+            "js-rendering",
+            "rag",
+            "x402",
+            "mcp",
+            "spa"
+        ],
+        "modality": {
+            "input": [
+                "text"
+            ],
+            "output": [
+                "markdown"
+            ]
+        },
+        "backends": [
+            {
+                "url": "https://nanoparse.app/fetch",
+                "method": "POST",
+                "provider": "NanoParse",
+                "providerId": "nanoparse",
+                "amount": 0.01,
+                "accepts": [
+                    {
+                        "scheme": "exact",
+                        "network": "eip155:8453",
+                        "amount": "10000",
+                        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                        "payTo": "0x57a1d06873db575baeae1f6af30862a75c7bd570",
+                        "maxTimeoutSeconds": 60,
+                        "extra": {
+                            "assetTransferMethod": "eip3009",
+                            "name": "USD Coin",
+                            "version": "2"
+                        }
+                    }
+                ],
+                "probe": {
+                    "status": 402,
+                    "method": "POST",
+                    "payable": true,
+                    "checkedAt": "2026-08-27"
+                },
+                "inputSchema": {
+                    "type": "object",
+                    "required": [
+                        "url"
+                    ],
+                    "properties": {
+                        "url": {
+                            "type": "string",
+                            "description": "Public URL of the page to parse (must include http:// or https://)."
+                        },
+                        "debug": {
+                            "type": "boolean",
+                            "description": "Optional. Include extraction diagnostics (content selector, metadata source, cleaning, timing)."
+                        }
+                    }
+                },
+                "outputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "success": {
+                            "type": "boolean"
+                        },
+                        "markdown": {
+                            "type": "string",
+                            "description": "Clean Markdown with GFM tables preserved."
+                        },
+                        "metadata": {
+                            "type": "object",
+                            "description": "Title, author, dates, language, word count, OpenGraph, schema.org JSON-LD."
+                        },
+                        "litmus": {
+                            "type": "object",
+                            "description": "Source authority, freshness, structural trust, content density, syndication and paywall detection."
+                        },
+                        "freeCallsRemaining": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            }
+        ],
+        "status": "active",
+        "usage": {
+            "status": "verified",
+            "verifiedAt": "2026-08-27",
+            "resultPull": "sync",
+            "auth": "none",
+            "callShape": "POST https://nanoparse.app/fetch with JSON body {url} (optional debug:true)",
+            "inputExample": {
+                "url": "https://example.com"
+            },
+            "outputShape": "body.markdown (clean Markdown), body.metadata (title/author/dates/OG/schema.org), body.litmus (trust signals)",
+            "quirks": [
+                "Free tier: 10 parses per device before payment. Until exhausted, the endpoint returns 202 with a jobId instead of a 402.",
+                "After free tier: returns HTTP 402 with x402 v2 payment terms ($0.01 USDC on Base, eip3009).",
+                "Async: when free tier is active, POST /fetch returns 202 + jobId; poll GET /status?jobId=<id> for the result.",
+                "Litmus is computed at the edge with no LLM call and no extra cost."
+            ],
+            "needs": [],
+            "needsApproval": false,
+            "guide": "POST to https://nanoparse.app/fetch with a JSON body containing url (required) and optional debug. First 10 parses per device are free (202 + jobId, poll /status). After that the endpoint returns HTTP 402 with x402 v2 payment terms: $0.01 USDC on Base (eip155:8453), EIP-3009 transfer to the payTo address. The response is clean Markdown with Litmus trust signals and metadata. No account, no API key, no auth needed.",
+            "costObservedUsd": 0.01
+        },
+        "resolved": null
     }
   ]
 }
