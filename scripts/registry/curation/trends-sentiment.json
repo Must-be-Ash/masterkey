@@ -2,7 +2,7 @@
   "subcategory": "trends-sentiment",
   "category": "data-intelligence",
   "unit": "per call",
-  "_note": "Curated by claude-aiml (v2). Trend prediction + market/social sentiment indices (distinct from nlp-text-analysis text-sentiment tools). DROPPED/routed: orbisapi/x402helper farms; Stock Trends regime/sector/rotation (#15,#18-20,#34,#36,#37,#40) -> stocks-financial-data (Stock Trends already there); text sentiment analyzers (x402node #49/#62, gg402 #45, x402-deployer #63, klymax #83) -> nlp-text-analysis; Tako chart insights/visualize #4/#26 -> analytics; hirescrape #31 -> ecommerce; tcgapi #41 -> ecommerce; Surf Twitter #17 -> social-media-data; printmoneylab korean #54 + erudite #44 dup; memecoin #57 -> crypto.",
+  "_note": "Curated by claude-aiml (v2). Trend prediction + market/social sentiment indices (distinct from nlp-text-analysis text-sentiment tools). DROPPED/routed: orbisapi/x402helper farms; Stock Trends regime/sector/rotation (#15,#18-20,#34,#36,#37,#40) -> stocks-financial-data (Stock Trends already there); text sentiment analyzers (x402node #49/#62, gg402 #45, x402-deployer #63, klymax #83) -> nlp-text-analysis; Tako chart insights/visualize #4/#26 -> analytics; hirescrape #31 -> ecommerce; tcgapi #41 -> ecommerce; Surf Twitter #17 -> social-media-data; printmoneylab korean #54 + erudite #44 dup; memecoin #57 -> crypto. | 2026-08-28: added MiroShark (first-party async social-simulation; operator-submitted, unverified pending qa-pay -- $1 list price > $0.25 cap).",
   "entries": [
     {
       "name": "Tech Trend Predictor",
@@ -5491,6 +5491,194 @@
         "needsApproval": false,
         "guide": "Fork an existing Cryptyx trading signal into a tweaked inactive variant. POST https://cryptyx.ai/api/signals/fork with body {signal_id:'<REGISTERED_SIGNAL_ID>', params:{...geometry keys...}} and settle the $0.05 USDC x402 payment on Base. Use a real registered signal_id (e.g. TR_MOMO_CONT_14D, VOL_COMPRESSION_7v30, FUT_FUNDING_STRESS) and supply the correct param keys for that signal's geometry (e.g. t_thr, dt_max, vol_thr) — the server stores params verbatim without schema validation. The 200 returns the new inactive version id and the stored params (is_active:false); production firing is untouched. This is the fork step of an experimentation loop — dry-run-backtest and activate the variant separately.",
         "costObservedUsd": 0.05
+      },
+      "status": "active"
+    },
+    {
+      "name": "MiroShark Multi-Agent Social Simulation",
+      "kind": "api",
+      "provider": "MiroShark",
+      "providerId": "miroshark",
+      "aka": [
+        "miroshark",
+        "miroshark-simulate",
+        "miroshark-social-simulation",
+        "x402-miroshark"
+      ],
+      "description": "Run a 25-agent social-media simulation across Twitter, Reddit, and Polymarket over 10 rounds from a single prompt, URL, or article, then read a synthesized markdown report with belief drift, top posts, and prediction-market trajectories.",
+      "tags": [
+        "simulation",
+        "social",
+        "sentiment",
+        "prediction-market",
+        "ai-agents"
+      ],
+      "modality": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "json",
+          "text"
+        ]
+      },
+      "backends": [
+        {
+          "url": "https://x402.miroshark.xyz/run",
+          "method": "POST",
+          "provider": "MiroShark",
+          "providerId": "miroshark",
+          "amount": 1,
+          "authMode": "x402",
+          "protocols": [
+            "x402"
+          ],
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "1000000",
+              "payTo": "0x6cab485fc28ec70d3845113b704d4824e4d2b24f",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "amount": "1000000",
+              "payTo": "9vWbPNMvt8ui1cNN8jWWPUWT5LPmeXzq7nr3vry1vMPH",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "feePayer": "D6ZhtNQ5nT9ZnTHUbqXZsTx5MH2rPFiBBggX4hY1WePM"
+              }
+            }
+          ],
+          "async": {
+            "isAsync": true,
+            "submitStatusField": "data.status",
+            "submitPendingValues": [
+              "queued",
+              "running"
+            ],
+            "jobIdPath": "data.run_id",
+            "pollUrlTemplate": "{origin}/status/{id}",
+            "pollIntervalSec": 20,
+            "poll": {
+              "cost": "free",
+              "method": "GET",
+              "statusField": "data.status",
+              "completeValues": [
+                "completed"
+              ],
+              "failedValues": [
+                "failed",
+                "budget_exceeded",
+                "cancelled",
+                "error"
+              ],
+              "resultUrlTemplate": "{origin}/report/{id}?format=json",
+              "resultCost": "free",
+              "resultMethod": "GET",
+              "resultPath": "data.report_markdown"
+            }
+          },
+          "inputSchema": {
+            "type": "object",
+            "description": "Provide exactly one of prompt | url | article.",
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 4000
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "article": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 200000
+              },
+              "prediction_market": {
+                "type": "string"
+              }
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "run_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "status_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "wait_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "share_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  },
+                  "report_markdown": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "probe": {
+            "status": 402,
+            "method": "POST",
+            "payable": true,
+            "checkedAt": "2026-08-28T00:00:00.000Z"
+          },
+          "status": "active"
+        }
+      ],
+      "usage": {
+        "status": "untested",
+        "resultPull": "poll",
+        "auth": "none",
+        "callShape": "POST https://x402.miroshark.xyz/run with a JSON body carrying EXACTLY ONE seed: {prompt: string 4-4000} OR {url: string <=2048} OR {article: string 4-200000}; optional prediction_market: string pins a YES/NO market. Pay $1 USDC via x402 v2 on Base (eip155:8453) or Solana mainnet. Returns HTTP 202 with data.run_id + data.status_url; poll GET /status/{run_id} (free, no auth) every 15-30s until data.status==completed, then GET /report/{run_id}?format=json -> data.report_markdown (data.share_url is the human page).",
+        "inputExample": {
+          "prompt": "How will developers react if OpenAI releases GPT-6 next month?"
+        },
+        "outputShape": "202 submit: data.{run_id, status:'queued', wait_url, status_url, payer, payment_chain, payment_network}. Poll /status/{run_id}: data.{status, progress 0-100, current_round, current_stage, budget.{cost_usd,tokens_used,calls}, share_url (null until completed), simulation_id}. Result /report/{run_id}?format=json: data.report_markdown (full synthesized report), data.share_url, data.title.",
+        "quirks": [
+          "ASYNC: POST /run returns HTTP 202 (queued) with data.run_id + data.status_url, NOT a synchronous result. Poll GET /status/{run_id} (free, no x402, no auth) every 15-30s until data.status is terminal.",
+          "Terminal statuses: completed | failed | budget_exceeded | cancelled. On completed, data.share_url is set and GET /report/{run_id} serves the markdown report.",
+          "Provide EXACTLY ONE seed: prompt | url | article. A prompt seed auto-runs a live-web research sweep; url/article seeds do NOT (it is not a request parameter).",
+          "Optional prediction_market (string or object) pins the central YES/NO market question.",
+          "Payment accepted on EITHER Base (eip155:8453) or Solana mainnet; $1 USDC (1000000 units, 6 decimals). Signed x402 v2 payload goes in the PAYMENT-SIGNATURE header (legacy X-PAYMENT is NOT read).",
+          "Free companion endpoints (no x402): POST /suggest returns up to 5 launchable idea prompts; GET /status/{run_id}; GET /report/{run_id}. Only POST /run is paid.",
+          "bazaar input_schema and builder-code (bc_r3g1wwdh) are advertised in the 402 header extensions.bazaar / extensions['builder-code'].",
+          "UNVERIFIED by MasterKey qa-pay: entry authored by the endpoint operator from the live 402 + /openapi.json. List price $1 exceeds the usual $0.25 pay-test cap; run qa-pay.mjs or accept operator verification to flip usage.status to 'verified'."
+        ],
+        "needs": [],
+        "needsApproval": false,
+        "guide": "Run a 25-agent social-media simulation across Twitter, Reddit, and Polymarket over 10 rounds from a single prompt, URL, or article, then read a synthesized markdown report with belief drift, top posts, and prediction-market trajectories. POST https://x402.miroshark.xyz/run with a JSON body carrying EXACTLY ONE seed: {prompt: string 4-4000} OR {url: string <=2048} OR {article: string 4-200000}; optional prediction_market: string pins a YES/NO market. Pay $1 USDC via x402 v2 on Base (eip155:8453) or Solana mainnet. Returns HTTP 202 with data.run_id + data.status_url; poll GET /status/{run_id} (free, no auth) every 15-30s until data.status==completed, then GET /report/{run_id}?format=json -> data.report_markdown (data.share_url is the human page). Output: 202 submit: data.{run_id, status:'queued', wait_url, status_url, payer, payment_chain, payment_network}. Poll /status/{run_id}: data.{status, progress 0-100, current_round, current_stage, budget.{cost_usd,tokens_used,calls}, share_url (null until completed), simulation_id}. Result /report/{run_id}?format=json: data.report_markdown (full synthesized report), data.share_url, data.title.",
+        "costObservedUsd": null
       },
       "status": "active"
     }
